@@ -7,8 +7,8 @@
  */
 
 export class SindriInfo {
-    static readonly VERSION = '26.6.99' as const;
-    static readonly VERSION_BUILD_DATE_TIME = 'December 7 2026 15:38:35 MST' as const;
+    static readonly VERSION = '26.6.100' as const;
+    static readonly VERSION_BUILD_DATE_TIME = 'December 8 2026 17:10:57 MST' as const;
     static readonly ICON = `\
     ██████████
     ████  ████
