@@ -1,6 +1,12 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.105...26.x)
+## [Unreleased](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.106...26.x)
+
+## [v26.6.106](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.105...v26.6.106) - 2026-12-15
+
+* [Workflow] ci: Update .github workflow refs to v26.27.0 by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-ts/pull/377
+* [Workflow] ci: Update .github workflow refs to v26.28.0 by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-ts/pull/380
+* [Dependency] build: Update npm dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-ts/pull/376
 
 ## [v26.6.105](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.104...v26.6.105) - 2026-12-13
 
