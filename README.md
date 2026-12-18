@@ -57,7 +57,7 @@ commands.
 
 ## Documentation
 
-Full Sindri [documentation][docs url] is available on the Valkyrja website.
+Read the Valkyrja documentation online at [docs.valkyrja.io][docs url].
 
 For framework-level questions about Valkyrja itself, see the
 [Valkyrja framework repository][framework url].
@@ -101,7 +101,7 @@ Sindri is open-source software licensed under the
 [Valkyrja url]: https://valkyrja.io
 [framework url]: https://github.com/valkyrjaio/valkyrja-ts
 [github sindri]: https://github.com/valkyrjaio/sindri-ts
-[docs url]: https://valkyrja.io
+[docs url]: https://docs.valkyrja.io
 [Versioning and Release Process url]: https://github.com/valkyrjaio/architecture/blob/26.x/VERSIONING.md
 [contributing url]: https://github.com/valkyrjaio/.github/blob/26.x/CONTRIBUTING.md
 [vocabulary url]: https://github.com/valkyrjaio/.github/blob/26.x/VOCABULARY.md
