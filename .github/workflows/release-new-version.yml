@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   release:
-    uses: valkyrjaio/.github/.github/workflows/_ts-create-release.yml@6f7ac9edc5fece74c422a03796fbfbbc2c7a502e
+    uses: valkyrjaio/.github/.github/workflows/_ts-create-release.yml@b8112f1e0c1d8c44132d88bc777a2aaade684c93
     secrets:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
@@ -45,4 +45,4 @@ jobs:
     # A release that finds no pending commit skips the jobs that write a version, and this
     # job would then offer the registry a version it holds already, which fails the run.
     if: needs.release.outputs.should-release == 'true'
-    uses: valkyrjaio/.github/.github/workflows/_ts-release-npm-publish.yml@6f7ac9edc5fece74c422a03796fbfbbc2c7a502e
+    uses: valkyrjaio/.github/.github/workflows/_ts-release-npm-publish.yml@b8112f1e0c1d8c44132d88bc777a2aaade684c93
