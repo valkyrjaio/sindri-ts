@@ -1,6 +1,11 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.110...26.x)
+## [Unreleased](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.111...26.x)
+
+## [v26.6.111](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.110...v26.6.111) - 2026-12-20
+
+* [Dependency] build: Update npm dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-ts/pull/400
+* [Dependency] build: Update npm dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-ts/pull/401
 
 ## [v26.6.110](https://github.com/valkyrjaio/sindri-ts/compare/v26.6.109...v26.6.110) - 2026-12-19
 
