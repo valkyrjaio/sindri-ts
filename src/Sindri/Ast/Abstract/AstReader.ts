@@ -299,7 +299,7 @@ export abstract class AstReader {
 
         // An identifier a `name` slot carries declares or keys the name, such as the `HELP` of
         // `CommandName.HELP`, and only a shorthand property references the name it carries.
-        const slotName: ts.Node | undefined =
+        const slotName =
             'name' in node &&
             node.name !== undefined &&
             ts.isIdentifier(node.name as ts.Node) &&
@@ -667,7 +667,7 @@ export abstract class AstReader {
         useMap: Record<string, string>,
         currentFilePath: string,
     ): Decorator[] {
-        return node.getDecorators().filter((d: Decorator) => {
+        return node.getDecorators().filter((d) => {
             const name = d.getName();
             return name === decoratorName || this.resolveClassName(name, useMap, currentFilePath) === decoratorName;
         });
