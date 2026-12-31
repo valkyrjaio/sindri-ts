@@ -42,6 +42,7 @@
         "ts-morph": "^28.0.0"
     },
     "scripts": {
+        "prepare": "npm run build",
         "build": "esbuild bin/sindri.ts --bundle --platform=node --format=cjs --outfile=dist/bin/sindri.cjs --banner:js='#!/usr/bin/env node'",
         "prepublishOnly": "npm run build",
         "typescript": "cd .github/ci/typescript && npm run check",
