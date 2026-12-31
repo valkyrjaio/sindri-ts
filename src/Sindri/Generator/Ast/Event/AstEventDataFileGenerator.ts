@@ -371,7 +371,7 @@ export class AstEventDataFileGenerator extends AstFileGenerator implements Event
      * naming one. Every other name form can hold an expression, so it is read.
      */
     protected declaredName(node: ts.Node): ts.Node | undefined {
-        const name: ts.Node | undefined = 'name' in node ? (node.name as ts.Node | undefined) : undefined;
+        const name = 'name' in node ? (node.name as ts.Node | undefined) : undefined;
 
         return name !== undefined && ts.isIdentifier(name) ? name : undefined;
     }
