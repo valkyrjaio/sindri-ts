@@ -66,6 +66,10 @@ describe('HttpRouteMiddlewareReader', () => {
             expect(names(['M::DELETE'], '@RequestMethod(M.PUT) @Post() m() {}')).toEqual(['DELETE', 'PUT', 'POST']);
         });
 
+        it('keeps a name that the enum does not hold', () => {
+            expect(names(['M::WRITE'], 'm() {}')).toEqual(['M::WRITE']);
+        });
+
         it('defaults to HEAD and GET when no request methods are present', () => {
             expect(reader.updateRequestMethods([], method('m() {}'), useMap, anchor, 'C')).toEqual([
                 'Valkyrja\\Http\\Message\\Enum\\RequestMethod::HEAD',

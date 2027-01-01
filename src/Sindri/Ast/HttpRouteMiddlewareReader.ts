@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { allRequestMethods } from '@valkyrjaio/valkyrja/Http/Message/Enum/RequestMethod.ts';
+import { RequestMethod, allRequestMethods } from '@valkyrjaio/valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { ts } from 'ts-morph';
 
 import { AstReader } from './Abstract/AstReader.ts';
@@ -86,7 +86,10 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
      */
     protected toRequestMethodCase(value: string): string {
         // The source can import the enum under an alias, so only the case name is kept.
-        return `${HttpRouteMiddlewareReader.REQUEST_METHOD_CLASS}::${value.slice(value.lastIndexOf(':') + 1)}`;
+        const name = value.slice(value.lastIndexOf(':') + 1);
+
+        // An unknown name keeps its class, so that loading the generated file fails instead of losing the method.
+        return name in RequestMethod ? `${HttpRouteMiddlewareReader.REQUEST_METHOD_CLASS}::${name}` : value;
     }
 
     updateMiddleware(
