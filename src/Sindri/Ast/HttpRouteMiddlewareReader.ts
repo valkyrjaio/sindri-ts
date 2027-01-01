@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { allRequestMethods } from '@valkyrjaio/valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { ts } from 'ts-morph';
 
 import { AstReader } from './Abstract/AstReader.ts';
@@ -23,6 +24,22 @@ import type { HttpRouteMiddlewareReaderContract } from './Contract/HttpRouteMidd
  * complexity threshold; injected as a constructor argument.
  */
 export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddlewareReaderContract {
+    protected static readonly REQUEST_METHOD_CLASS = 'Valkyrja\\Http\\Message\\Enum\\RequestMethod';
+
+    /** The request methods that each decorator without an argument adds. */
+    protected static readonly REQUEST_METHOD_DECORATORS: ReadonlyMap<string, readonly string[]> = new Map([
+        ['Any', allRequestMethods()],
+        ['Connect', ['CONNECT']],
+        ['Delete', ['DELETE']],
+        ['Get', ['GET']],
+        ['Head', ['HEAD']],
+        ['Options', ['OPTIONS']],
+        ['Patch', ['PATCH']],
+        ['Post', ['POST']],
+        ['Put', ['PUT']],
+        ['Trace', ['TRACE']],
+    ]);
+
     extractObjectRequestMethods(
         obj: ts.ObjectLiteralExpression,
         useMap: Record<string, string>,
@@ -39,24 +56,37 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
         namespace: string,
         currentClass: string,
     ): string[] {
+        const collected = new Set(
+            (requestMethods.length === 0 ? ['HEAD', 'GET'] : requestMethods).map((value) =>
+                this.toRequestMethodCase(value),
+            ),
+        );
+
         for (const decorator of this.findDecoratorsOnNode(method, 'RequestMethod', useMap, namespace)) {
             for (const arg of decorator.getArguments()) {
                 const value = this.extractExprValue(arg, useMap, namespace, currentClass);
 
                 if (typeof value === 'string' && value !== '') {
-                    requestMethods = [...requestMethods, value];
+                    collected.add(this.toRequestMethodCase(value));
                 }
             }
         }
 
-        if (requestMethods.length === 0) {
-            requestMethods = [
-                'Valkyrja\\Http\\Message\\Enum\\RequestMethod::HEAD',
-                'Valkyrja\\Http\\Message\\Enum\\RequestMethod::GET',
-            ];
+        for (const [decoratorName, names] of HttpRouteMiddlewareReader.REQUEST_METHOD_DECORATORS) {
+            if (this.findDecoratorsOnNode(method, decoratorName, useMap, namespace).length > 0) {
+                names.forEach((name) => collected.add(this.toRequestMethodCase(name)));
+            }
         }
 
-        return requestMethods;
+        return [...collected];
+    }
+
+    /**
+     * Name a request method by the enum that the generated file imports.
+     */
+    protected toRequestMethodCase(value: string): string {
+        // The source can import the enum under an alias, so only the case name is kept.
+        return `${HttpRouteMiddlewareReader.REQUEST_METHOD_CLASS}::${value.slice(value.lastIndexOf(':') + 1)}`;
     }
 
     updateMiddleware(

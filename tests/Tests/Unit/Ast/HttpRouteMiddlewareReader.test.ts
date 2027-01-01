@@ -53,10 +53,17 @@ describe('HttpRouteMiddlewareReader', () => {
     });
 
     describe('updateRequestMethods', () => {
-        it('collects @RequestMethod arguments', () => {
-            const m = method("@RequestMethod('M::GET', 'M::POST') m() {}");
+        const names = (requestMethods: string[], body: string): string[] =>
+            reader
+                .updateRequestMethods(requestMethods, method(body), useMap, anchor, 'C')
+                .map((value) => value.replace('Valkyrja\\Http\\Message\\Enum\\RequestMethod::', ''));
 
-            expect(reader.updateRequestMethods([], m, useMap, anchor, 'C')).toEqual(['M::GET', 'M::POST']);
+        it('adds the @RequestMethod arguments to the default, each one once', () => {
+            expect(names([], '@RequestMethod(M.GET, M.POST) m() {}')).toEqual(['HEAD', 'GET', 'POST']);
+        });
+
+        it('adds the decorators to the methods that the route names', () => {
+            expect(names(['M::DELETE'], '@RequestMethod(M.PUT) @Post() m() {}')).toEqual(['DELETE', 'PUT', 'POST']);
         });
 
         it('defaults to HEAD and GET when no request methods are present', () => {
