@@ -354,9 +354,17 @@ export class AstHttpDataFileGenerator extends AstFileGenerator implements HttpDa
         for (const method of requestMethods) {
             const pos = method.lastIndexOf('::');
 
-            if (pos !== -1) {
-                methods.push(method.substring(pos + 2));
+            if (pos === -1) {
+                continue;
             }
+
+            const name = method.substring(pos + 2);
+
+            if (name === 'ANY') {
+                return allRequestMethods();
+            }
+
+            methods.push(name);
         }
 
         return methods;

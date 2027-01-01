@@ -110,6 +110,18 @@ export class RuntimeControllerFixture {
     @Route({ path: '/middlewareOption', name: 'middlewareOption', handler: [() => RuntimeHandlerFixture, 'handle'], middleware: [() => RuntimeMiddlewareFixture] })
     middlewareOption() {}
 
+    @Route({
+        path: '/anyOption',
+        name: 'anyOption',
+        handler: [() => RuntimeHandlerFixture, 'handle'],
+        requestMethods: [RequestMethodEnum.ANY],
+    })
+    anyOption() {}
+
+    @Route({ path: '/anyArgument', name: 'anyArgument', handler: [() => RuntimeHandlerFixture, 'handle'] })
+    @RequestMethod(RequestMethodEnum.ANY)
+    anyArgument() {}
+
     @Route({ path: '/aliased', name: 'aliased', handler: [() => RuntimeHandlerFixture, 'handle'] })
     @AddPatch()
     aliased() {}

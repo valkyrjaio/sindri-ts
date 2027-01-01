@@ -12,13 +12,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ts } from 'ts-morph';
 
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { ensureSymbolMetadata } from '@valkyrjaio/valkyrja/Http/Routing/Attribute/RouteAttributeMetadata.ts';
 import { AttributeRouteCollector } from '@valkyrjaio/valkyrja/Http/Routing/Collector/AttributeRouteCollector.ts';
 
 import { HttpRouteAttributeReader } from '../../../../src/Sindri/Ast/HttpRouteAttributeReader.ts';
 import { AstHttpDataFileGenerator } from '../../../../src/Sindri/Generator/Ast/Http/AstHttpDataFileGenerator.ts';
+
+import { RouteCollection } from '@valkyrjaio/valkyrja/Http/Routing/Collection/RouteCollection.ts';
+import { DynamicRoute } from '@valkyrjaio/valkyrja/Http/Routing/Data/DynamicRoute.ts';
 
 import type { RouteContract } from '@valkyrjaio/valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
 import type { HttpRoutingData } from '@valkyrjaio/valkyrja/Http/Routing/Data/HttpRoutingData.ts';
@@ -32,10 +35,6 @@ import type { HttpRoutingData } from '@valkyrjaio/valkyrja/Http/Routing/Data/Htt
 const fixtures = fileURLToPath(new URL('../../Fixtures', import.meta.url));
 const controller = path.join(fixtures, 'HttpRuntime/RuntimeControllerFixture.ts');
 const directory = fs.mkdtempSync(path.join(fixtures, 'generated-'));
-
-afterAll(() => {
-    fs.rmSync(directory, { recursive: true, force: true });
-});
 
 /** Compile the decorators, which the test runner cannot execute, and collect the routes. */
 async function collect(): Promise<RouteContract[]> {
@@ -78,11 +77,19 @@ function describeRoute(route: RouteContract): Record<string, unknown> {
         throwableCaught: route.getThrowableCaughtMiddleware(),
         sendingResponse: route.getSendingResponseMiddleware(),
         responseSent: route.getResponseSentMiddleware(),
+        regex: route instanceof DynamicRoute ? route.getRegex() : null,
     };
 }
 
-const collected = new Map((await collect()).map((route) => [route.getName(), route]));
-const generated = await generate();
+async function load(): Promise<[Map<string, RouteContract>, HttpRoutingData]> {
+    try {
+        return [new Map((await collect()).map((route) => [route.getName(), route])), await generate()];
+    } finally {
+        fs.rmSync(directory, { recursive: true, force: true });
+    }
+}
+
+const [collected, generated] = await load();
 
 describe('HttpRouteRuntimeParity', () => {
     it('holds the routes that the framework collects', () => {
@@ -95,15 +102,12 @@ describe('HttpRouteRuntimeParity', () => {
         expect(describeRoute((generated.routes[name] as () => RouteContract)())).toStrictEqual(describeRoute(expected));
     });
 
-    it.each([...collected.values()].map((route) => [route.getName(), route] as const))(
-        'indexes the route %s under each of its request methods',
-        (name, route) => {
-            const indexes = [generated.paths, generated.dynamicPaths];
-            const methods = indexes.flatMap((index) =>
-                Object.entries(index).flatMap(([method, paths]) => (Object.values(paths).includes(name) ? [method] : [])),
-            );
+    it.each(['paths', 'dynamicPaths', 'regexes'] as const)('indexes the %s as the framework collection does', (index) => {
+        const collection = new RouteCollection();
+        collected.forEach((route) => {
+            collection.add(route);
+        });
 
-            expect(methods.sort()).toStrictEqual([...route.getRequestMethods()].sort());
-        },
-    );
+        expect(generated[index]).toStrictEqual(collection.getData()[index]);
+    });
 });
