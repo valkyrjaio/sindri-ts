@@ -492,7 +492,12 @@ export class AstHttpDataFileGenerator extends AstFileGenerator implements HttpDa
     protected getImperativeRouteLines(metas: readonly ImperativeRouteMeta[]): string[] {
         // Imperative route expressions come parsed from a provider's `getRoutes()`
         // body, so they are emitted verbatim via their original source text.
-        return metas.map((meta) => `            ['${meta.name}']: (): RouteContract => ${meta.expr.getText()},`);
+        // A provider can register again, and an object literal takes each key one time.
+        const metasByName = new Map(metas.map((meta) => [meta.name, meta]));
+
+        return [...metasByName.values()].map(
+            (meta) => `            ['${meta.name}']: (): RouteContract => ${meta.expr.getText()},`,
+        );
     }
 
     protected buildImperativePaths(
