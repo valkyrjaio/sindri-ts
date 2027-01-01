@@ -31,6 +31,7 @@ import { AstEventDataFileGenerator } from '../../Generator/Ast/Event/AstEventDat
 import { AstHttpDataFileGenerator } from '../../Generator/Ast/Http/AstHttpDataFileGenerator.ts';
 import { GenerateStatus } from '../../Generator/Enum/GenerateStatus.ts';
 import { SindriInfo } from '../../Constant/SindriInfo.ts';
+import { SindriProviderCycleException } from '../../Throwable/Exception/SindriProviderCycleException.ts';
 import { GenerateFromAst } from './GenerateFromAst.ts';
 
 import type { CliDataFileGeneratorContract } from '../../Generator/Cli/Contract/CliDataFileGeneratorContract.ts';
@@ -108,14 +109,15 @@ export abstract class GenerateDataFromAst extends GenerateFromAst {
      *
      * Each entry in config.providers is fully expanded before moving to the
      * next, so the declaration order in the config controls the order providers
-     * appear in the result. Already-visited classes are skipped to prevent loops.
+     * appear in the result. A provider registers each time the tree names it.
+     *
+     * @throws {SindriProviderCycleException} When a provider names itself through its dependencies
      */
     protected walkComponentProviders(config: ConfigResult): ComponentProviderResult {
         let result = new ComponentProviderResult();
-        const visited: Record<string, true> = {};
 
         for (const providerClass of config.providers) {
-            result = result.merge(this.walkProvider(providerClass, config, visited));
+            result = result.merge(this.walkProvider(providerClass, config, []));
         }
 
         return result;
@@ -127,17 +129,19 @@ export abstract class GenerateDataFromAst extends GenerateFromAst {
      * Sub-components are expanded inline in the order they are declared, then
      * the current provider's own lists are appended. The caller controls load
      * order entirely through the config — this method imposes no additional rules.
+     *
+     * @param path The providers on the path from the config to this provider
+     *
+     * @throws {SindriProviderCycleException} When the provider names itself through its dependencies
      */
     protected walkProvider(
         providerClass: string,
         config: ConfigResult,
-        visited: Record<string, true>,
+        path: readonly string[],
     ): ComponentProviderResult {
-        if (visited[providerClass] === true) {
-            return new ComponentProviderResult();
+        if (path.includes(providerClass)) {
+            throw new SindriProviderCycleException(providerClass, path);
         }
-
-        visited[providerClass] = true;
 
         const filePath = this.fqnToFilePath(providerClass, config.namespace, config.dir);
 
@@ -150,7 +154,7 @@ export abstract class GenerateDataFromAst extends GenerateFromAst {
         let aggregated = new ComponentProviderResult();
 
         for (const subProvider of providerResult.componentProviders) {
-            aggregated = aggregated.merge(this.walkProvider(subProvider, config, visited));
+            aggregated = aggregated.merge(this.walkProvider(subProvider, config, [...path, providerClass]));
         }
 
         return aggregated.merge(providerResult);

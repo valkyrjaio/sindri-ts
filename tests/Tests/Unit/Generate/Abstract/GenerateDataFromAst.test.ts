@@ -18,6 +18,7 @@ import { ComponentProviderResult } from '../../../../../src/Sindri/Ast/Data/Resu
 import { ConfigResult } from '../../../../../src/Sindri/Ast/Data/Result/ConfigResult.ts';
 import { GenerateStatus } from '../../../../../src/Sindri/Generator/Enum/GenerateStatus.ts';
 import { GenerateDataFromAst } from '../../../../../src/Sindri/Generate/Abstract/GenerateDataFromAst.ts';
+import { SindriProviderCycleException } from '../../../../../src/Sindri/Throwable/Exception/SindriProviderCycleException.ts';
 
 import type { OutputContract } from '@valkyrjaio/valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
@@ -95,8 +96,12 @@ class TestGenerate extends GenerateDataFromAst {
         return this.findFileInDir(className, dir);
     }
 
-    public walk(providerClass: string, config: ConfigResult, visited: Record<string, true>): ComponentProviderResult {
-        return this.walkProvider(providerClass, config, visited);
+    public walk(providerClass: string, config: ConfigResult, path: readonly string[]): ComponentProviderResult {
+        return this.walkProvider(providerClass, config, path);
+    }
+
+    public walkAll(config: ConfigResult): ComponentProviderResult {
+        return this.walkComponentProviders(config);
     }
 
     public container(providers: readonly string[], config: ConfigResult, output: OutputContract): OutputContract {
@@ -192,14 +197,50 @@ describe('GenerateDataFromAst', () => {
     });
 
     describe('walkProvider', () => {
-        it('skips an already-visited provider', () => {
-            const result = new TestGenerate().walk('AppComponentProviderFixture', config, { AppComponentProviderFixture: true });
+        it('throws for a provider that names itself', () => {
+            const componentProviderReader = reader(new ComponentProviderResult(['AppComponentProviderFixture']));
 
-            expect(result.serviceProviders).toEqual([]);
+            expect(() => new TestGenerate({ componentProviderReader }).walk('AppComponentProviderFixture', config, [])).toThrow(
+                new SindriProviderCycleException('AppComponentProviderFixture', ['AppComponentProviderFixture']),
+            );
+        });
+
+        it('throws for a cycle between two providers', () => {
+            const componentProviderReader = {
+                readFile: vi
+                    .fn()
+                    .mockReturnValueOnce(new ComponentProviderResult(['AppServiceProviderFixture']))
+                    .mockReturnValue(new ComponentProviderResult(['AppComponentProviderFixture'])),
+            };
+
+            expect(() => new TestGenerate({ componentProviderReader }).walk('AppComponentProviderFixture', config, [])).toThrow(
+                'AppComponentProviderFixture -> AppServiceProviderFixture -> AppComponentProviderFixture.',
+            );
+        });
+
+        it('registers a provider each time the config and the tree name it', () => {
+            const componentProviderReader = {
+                readFile: vi.fn((file: string) =>
+                    file.includes('AppServiceProviderFixture')
+                        ? new ComponentProviderResult([], ['SvcB'])
+                        : new ComponentProviderResult(
+                              ['AppServiceProviderFixture', 'AppServiceProviderFixture'],
+                              ['SvcA'],
+                          ),
+                ),
+            };
+            const repeated = new ConfigResult('App', appDir, appDir, 'App.Data', [
+                'AppServiceProviderFixture',
+                'AppComponentProviderFixture',
+            ]);
+
+            const result = new TestGenerate({ componentProviderReader }).walkAll(repeated);
+
+            expect(result.serviceProviders).toEqual(['SvcB', 'SvcB', 'SvcB', 'SvcA']);
         });
 
         it('returns an empty result when the provider file cannot be resolved', () => {
-            expect(new TestGenerate().walk('DoesNotExist', config, {}).serviceProviders).toEqual([]);
+            expect(new TestGenerate().walk('DoesNotExist', config, []).serviceProviders).toEqual([]);
         });
 
         it('expands sub-component providers recursively', () => {
@@ -210,7 +251,7 @@ describe('GenerateDataFromAst', () => {
                     .mockReturnValue(new ComponentProviderResult([], ['SvcB'])),
             };
 
-            const result = new TestGenerate({ componentProviderReader }).walk('AppComponentProviderFixture', config, {});
+            const result = new TestGenerate({ componentProviderReader }).walk('AppComponentProviderFixture', config, []);
 
             expect(result.serviceProviders).toEqual(['SvcB', 'SvcA']);
         });

@@ -17,11 +17,11 @@ export class ComponentProviderResult {
 
     merge(other: ComponentProviderResult): ComponentProviderResult {
         return new ComponentProviderResult(
-            [...new Set([...this.componentProviders, ...other.componentProviders])],
-            [...new Set([...this.serviceProviders, ...other.serviceProviders])],
-            [...new Set([...this.listenerProviders, ...other.listenerProviders])],
-            [...new Set([...this.cliRouteProviders, ...other.cliRouteProviders])],
-            [...new Set([...this.httpRouteProviders, ...other.httpRouteProviders])],
+            [...this.componentProviders, ...other.componentProviders],
+            [...this.serviceProviders, ...other.serviceProviders],
+            [...this.listenerProviders, ...other.listenerProviders],
+            [...this.cliRouteProviders, ...other.cliRouteProviders],
+            [...this.httpRouteProviders, ...other.httpRouteProviders],
         );
     }
 }
