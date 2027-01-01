@@ -12,13 +12,15 @@ import { SindriInvalidArgumentException } from '../../../../../src/Sindri/Throwa
 import { SindriProviderCycleException } from '../../../../../src/Sindri/Throwable/Exception/SindriProviderCycleException.ts';
 
 describe('SindriProviderCycleException', () => {
-    it('names the provider and the path without their directories', () => {
+    it('names the provider and the path without their directories, and the file', () => {
         const cause = new Error('cause');
-        const exception = new SindriProviderCycleException('/app/A.ts', ['/app/A.ts', 'B'], { cause });
+        const exception = new SindriProviderCycleException('/app/A.ts', ['/app/A.ts', 'B'], '/app/B.ts', { cause });
 
         expect(exception).toBeInstanceOf(SindriInvalidArgumentException);
         expect(exception.name).toBe('SindriProviderCycleException');
-        expect(exception.message).toBe('Component provider `A` names itself through its dependencies: A -> B -> A.');
+        expect(exception.message).toBe(
+            'Component provider `A` names itself through its dependencies: A -> B -> A. The provider list in `/app/B.ts` closes the cycle.',
+        );
         expect(exception.cause).toBe(cause);
     });
 });

@@ -132,17 +132,13 @@ export abstract class GenerateDataFromAst extends GenerateFromAst {
      *
      * @param path The providers on the path from the config to this provider
      *
-     * @throws {SindriProviderCycleException} When the provider names itself through its dependencies
+     * @throws {SindriProviderCycleException} When a provider names itself through its dependencies
      */
     protected walkProvider(
         providerClass: string,
         config: ConfigResult,
         path: readonly string[],
     ): ComponentProviderResult {
-        if (path.includes(providerClass)) {
-            throw new SindriProviderCycleException(providerClass, path);
-        }
-
         const filePath = this.fqnToFilePath(providerClass, config.namespace, config.dir);
 
         if (filePath === '' || !fs.existsSync(filePath)) {
@@ -151,10 +147,16 @@ export abstract class GenerateDataFromAst extends GenerateFromAst {
 
         const providerResult = this.componentProviderReader.readFile(filePath);
 
+        const subPath = [...path, providerClass];
+
         let aggregated = new ComponentProviderResult();
 
         for (const subProvider of providerResult.componentProviders) {
-            aggregated = aggregated.merge(this.walkProvider(subProvider, config, [...path, providerClass]));
+            if (subPath.includes(subProvider)) {
+                throw new SindriProviderCycleException(subProvider, subPath, filePath);
+            }
+
+            aggregated = aggregated.merge(this.walkProvider(subProvider, config, subPath));
         }
 
         return aggregated.merge(providerResult);

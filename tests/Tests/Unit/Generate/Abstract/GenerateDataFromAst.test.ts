@@ -201,7 +201,11 @@ describe('GenerateDataFromAst', () => {
             const componentProviderReader = reader(new ComponentProviderResult(['AppComponentProviderFixture']));
 
             expect(() => new TestGenerate({ componentProviderReader }).walk('AppComponentProviderFixture', config, [])).toThrow(
-                new SindriProviderCycleException('AppComponentProviderFixture', ['AppComponentProviderFixture']),
+                new SindriProviderCycleException(
+                    'AppComponentProviderFixture',
+                    ['AppComponentProviderFixture'],
+                    path.join(appDir, 'Provider', 'AppComponentProviderFixture.ts'),
+                ),
             );
         });
 
@@ -214,7 +218,11 @@ describe('GenerateDataFromAst', () => {
             };
 
             expect(() => new TestGenerate({ componentProviderReader }).walk('AppComponentProviderFixture', config, [])).toThrow(
-                'AppComponentProviderFixture -> AppServiceProviderFixture -> AppComponentProviderFixture.',
+                new SindriProviderCycleException(
+                    'AppComponentProviderFixture',
+                    ['AppComponentProviderFixture', 'AppServiceProviderFixture'],
+                    path.join(appDir, 'Provider', 'AppServiceProviderFixture.ts'),
+                ),
             );
         });
 
