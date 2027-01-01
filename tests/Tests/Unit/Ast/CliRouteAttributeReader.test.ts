@@ -51,6 +51,12 @@ describe('CliRouteAttributeReader', () => {
         expect(result.importMap.OtherCli).toBeUndefined();
     });
 
+    it('reads a decorator that is imported under an alias', () => {
+        const result = new CliRouteAttributeReader().readFile(fixture('Cli/TestAliasedCliControllerFixture'));
+
+        expect(Object.keys(result.routes)).toStrictEqual(['aliased']);
+    });
+
     it('returns an empty result when there is no class', () => {
         const result = new CliRouteAttributeReader().readFile(fixture('Config/TestConfigNoClassFixture'));
 

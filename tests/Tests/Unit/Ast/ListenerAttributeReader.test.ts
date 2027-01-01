@@ -37,6 +37,12 @@ describe('ListenerAttributeReader', () => {
         expect(result.listeners.has('cleanup')).toBe(true);
     });
 
+    it('reads a decorator that is imported under an alias', () => {
+        const result = new ListenerAttributeReader().readFile(fixture('TestAliasedListenerFixture'));
+
+        expect([...result.listeners.keys()]).toStrictEqual(['aliased']);
+    });
+
     it('skips listeners with an empty event id or name', () => {
         const result = new ListenerAttributeReader().readFile(fixture('TestEmptyListenerFixture'));
 

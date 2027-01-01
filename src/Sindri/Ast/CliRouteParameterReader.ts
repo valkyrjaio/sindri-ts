@@ -49,7 +49,7 @@ export class CliRouteParameterReader extends AstReader implements CliRouteParame
     ): CliArgumentParameterData[] {
         const arguments_: CliArgumentParameterData[] = [];
 
-        for (const decorator of this.findDecoratorsOnNode(method, 'ArgumentParameter', useMap, namespace)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'ArgumentParameter')) {
             const data = this.buildArgumentData(decorator, useMap, namespace, currentClass);
 
             if (data !== null) {
@@ -68,7 +68,7 @@ export class CliRouteParameterReader extends AstReader implements CliRouteParame
     ): CliOptionParameterData[] {
         const options: CliOptionParameterData[] = [];
 
-        for (const decorator of this.findDecoratorsOnNode(method, 'OptionParameter', useMap, namespace)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'OptionParameter')) {
             const data = this.buildOptionData(decorator, useMap, namespace, currentClass);
 
             if (data !== null) {

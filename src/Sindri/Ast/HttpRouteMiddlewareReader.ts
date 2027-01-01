@@ -62,7 +62,7 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
             ),
         );
 
-        for (const decorator of this.findDecoratorsOnNode(method, 'RequestMethod', useMap, namespace)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'RequestMethod')) {
             for (const arg of decorator.getArguments()) {
                 const value = this.extractExprValue(arg, useMap, namespace, currentClass);
 
@@ -73,7 +73,7 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
         }
 
         for (const [decoratorName, names] of HttpRouteMiddlewareReader.REQUEST_METHOD_DECORATORS) {
-            if (this.findDecoratorsOnNode(method, decoratorName, useMap, namespace).length > 0) {
+            if (this.findDecoratorsOnNode(method, decoratorName).length > 0) {
                 names.forEach((name) => collected.add(this.toRequestMethodCase(name)));
             }
         }
@@ -124,7 +124,7 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
             );
         }
 
-        for (const decorator of this.findDecoratorsOnNode(method, 'Middleware', useMap, namespace)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'Middleware')) {
             // `@Middleware` takes a thunked class reference (`() => AuthMiddleware`).
             const mwName = this.extractExprValue(
                 this.unwrapClassThunk(this.getDecoratorArg(decorator, 0)),
@@ -170,7 +170,7 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
         namespace: string,
         currentClass: string,
     ): string | null {
-        for (const decorator of this.findDecoratorsOnNode(method, 'RequestStruct', useMap, namespace)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'RequestStruct')) {
             const value = this.extractExprValue(this.getDecoratorArg(decorator, 0), useMap, namespace, currentClass);
 
             if (typeof value === 'string' && value !== '') {
@@ -187,7 +187,7 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
         namespace: string,
         currentClass: string,
     ): string | null {
-        for (const decorator of this.findDecoratorsOnNode(method, 'ResponseStruct', useMap, namespace)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'ResponseStruct')) {
             const value = this.extractExprValue(this.getDecoratorArg(decorator, 0), useMap, namespace, currentClass);
 
             if (typeof value === 'string' && value !== '') {

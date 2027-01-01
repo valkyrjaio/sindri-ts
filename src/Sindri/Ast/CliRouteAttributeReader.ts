@@ -43,7 +43,7 @@ export class CliRouteAttributeReader extends RouteAttributeReader implements Cli
         const routeData: Record<string, CliRouteData> = {};
 
         for (const method of classDecl.getMethods()) {
-            for (const decorator of this.findDecoratorsOnNode(method, 'Route', useMap, filePath)) {
+            for (const decorator of this.findDecoratorsOnNode(method, 'Route')) {
                 const data = this.buildRouteData(decorator, method, useMap, filePath, currentClass);
 
                 if (data !== null) {
@@ -129,7 +129,7 @@ export class CliRouteAttributeReader extends RouteAttributeReader implements Cli
         currentFilePath: string,
         currentClass: string,
     ): string {
-        for (const decorator of this.findDecoratorsOnNode(method, 'Name', useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'Name')) {
             const override = this.extractExprValue(
                 this.getDecoratorArg(decorator, 0),
                 useMap,
@@ -170,7 +170,7 @@ export class CliRouteAttributeReader extends RouteAttributeReader implements Cli
                 );
         }
 
-        for (const decorator of this.findDecoratorsOnNode(method, 'Middleware', useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'Middleware')) {
             // `@Middleware` takes a thunked class reference (`() => AuthMiddleware`).
             const mwName = this.extractExprValue(
                 this.unwrapClassThunk(this.getDecoratorArg(decorator, 0)),

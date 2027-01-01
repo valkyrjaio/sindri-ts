@@ -664,8 +664,6 @@ export abstract class AstReader {
     protected findDecoratorsOnNode(
         node: ClassDeclaration | MethodDeclaration | ParameterDeclaration,
         decoratorName: string,
-        _useMap: Record<string, string>,
-        _currentFilePath: string,
     ): Decorator[] {
         return node.getDecorators().filter((decorator) => this.getImportedDecoratorName(decorator) === decoratorName);
     }
