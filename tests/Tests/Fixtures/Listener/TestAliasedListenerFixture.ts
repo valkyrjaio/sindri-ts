@@ -1,7 +1,7 @@
 // Fixture parsed by ts-morph (never executed).
 /* eslint-disable */
 // @ts-nocheck
-import { Listener as On } from "@valkyrjaio/valkyrja/Event/Attribute/Listener.ts";
+import { Listener as On } from "./Listener.ts";
 
 export class TestAliasedListenerFixture {
     @On("user.aliased", "aliased")
