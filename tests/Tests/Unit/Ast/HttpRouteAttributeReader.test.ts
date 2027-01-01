@@ -39,7 +39,12 @@ describe('HttpRouteAttributeReader', () => {
     it('reads @Route/@DynamicRoute options objects with the class @Name prefix, skipping invalid/non-object routes', () => {
         const result = new HttpRouteAttributeReader().readFile(fixture('Http/TestHttpControllerFixture'));
 
-        expect(Object.keys(result.routes)).toStrictEqual(['users.index', 'users.show', 'users.byHandler']);
+        expect(Object.keys(result.routes)).toStrictEqual([
+            'users.index',
+            'users.show',
+            'users.reports',
+            'users.byHandler',
+        ]);
         // A plain @Route with a `{parameter}` path auto-promotes to a dynamic route and reads
         // its `parameters` option off the same object (matching the framework's PHP-style promotion).
         expect(result.routeData['users.index'].isDynamic).toBe(true);
@@ -51,13 +56,26 @@ describe('HttpRouteAttributeReader', () => {
         ]);
     });
 
+    it('reads a @DynamicRoute without a placeholder in its path as a static route', () => {
+        // The class @Path holds no placeholder either, so the whole path is static.
+        const result = new HttpRouteAttributeReader().readFile(fixture('Http/TestHttpControllerFixture'));
+        const expr = result.routes['users.reports'] as ts.NewExpression;
+
+        expect(result.routeData['users.reports'].isDynamic).toBe(false);
+        expect(result.routeData['users.reports'].parameters).toStrictEqual([]);
+        expect((expr.expression as ts.Identifier).text).toBe('Route');
+    });
+
     it('resolves handlers from the object handler prop and populates the import map', () => {
         const result = new HttpRouteAttributeReader().readFile(fixture('Http/TestHttpControllerFixture'));
 
         // The object handler prop wins over the default [Controller, method].
         expect(result.routeData['users.byHandler'].handler).toEqual({ class: 'OtherController', method: 'byHandler' });
         // Handler (controller) and middleware classes are imported; the unresolvable one is skipped.
-        expect(Object.keys(result.importMap).sort()).toStrictEqual(['AllMiddlewareFixture', 'TestHttpControllerFixture']);
+        expect(Object.keys(result.importMap).sort()).toStrictEqual([
+            'AllMiddlewareFixture',
+            'TestHttpControllerFixture',
+        ]);
         expect(result.importMap.OtherController).toBeUndefined();
     });
 
