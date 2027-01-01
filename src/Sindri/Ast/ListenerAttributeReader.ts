@@ -38,7 +38,7 @@ export class ListenerAttributeReader extends AstReader implements ListenerAttrib
         const listeners = new Map<string, ts.Expression>();
         const listenerData: ListenerData[] = [];
 
-        for (const decorator of this.findDecoratorsOnNode(classDecl, 'Listener', useMap, filePath)) {
+        for (const decorator of this.findDecoratorsOnNode(classDecl, 'Listener')) {
             const data = this.buildListenerData(decorator, useMap, filePath, currentClass, classDecl, undefined);
 
             if (data !== null) {
@@ -48,7 +48,7 @@ export class ListenerAttributeReader extends AstReader implements ListenerAttrib
         }
 
         for (const method of classDecl.getMethods()) {
-            for (const decorator of this.findDecoratorsOnNode(method, 'Listener', useMap, filePath)) {
+            for (const decorator of this.findDecoratorsOnNode(method, 'Listener')) {
                 const data = this.buildListenerData(decorator, useMap, filePath, currentClass, classDecl, method);
 
                 if (data !== null) {
@@ -134,7 +134,7 @@ export class ListenerAttributeReader extends AstReader implements ListenerAttrib
     ): HandlerData {
         const node = method ?? classDecl;
 
-        for (const decorator of this.findDecoratorsOnNode(node, 'ListenerHandler', useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(node, 'ListenerHandler')) {
             const handlerRaw = this.extractExprValue(
                 this.getDecoratorArg(decorator, 0),
                 useMap,

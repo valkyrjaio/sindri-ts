@@ -64,7 +64,7 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
         currentFilePath: string,
         currentClass: string,
     ): string {
-        for (const decorator of this.findDecoratorsOnNode(classDecl, 'Path', useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(classDecl, 'Path')) {
             const value = this.extractExprValue(
                 this.getDecoratorArg(decorator, 0),
                 useMap,
@@ -86,7 +86,7 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
         currentFilePath: string,
         currentClass: string,
     ): string {
-        for (const decorator of this.findDecoratorsOnNode(classDecl, 'Name', useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(classDecl, 'Name')) {
             const value = this.extractExprValue(
                 this.getDecoratorArg(decorator, 0),
                 useMap,
@@ -114,7 +114,7 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
         const routeData: Record<string, HttpRouteData> = {};
 
         for (const method of classDecl.getMethods()) {
-            for (const decorator of this.findDecoratorsOnNode(method, 'Route', useMap, currentFilePath)) {
+            for (const decorator of this.findDecoratorsOnNode(method, 'Route')) {
                 this.collectRoute(
                     decorator,
                     method,
@@ -129,7 +129,7 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
                 );
             }
 
-            for (const decorator of this.findDecoratorsOnNode(method, 'DynamicRoute', useMap, currentFilePath)) {
+            for (const decorator of this.findDecoratorsOnNode(method, 'DynamicRoute')) {
                 this.collectRoute(
                     decorator,
                     method,
@@ -316,7 +316,7 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
             path = classPathPrefix.replace(/\/$/, '') + '/' + path.replace(/^\//, '');
         }
 
-        for (const decorator of this.findDecoratorsOnNode(method, 'Path', useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'Path')) {
             const suffix = this.extractExprValue(
                 this.getDecoratorArg(decorator, 0),
                 useMap,
@@ -344,7 +344,7 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
             name = classNamePrefix + '.' + name;
         }
 
-        for (const decorator of this.findDecoratorsOnNode(method, 'Name', useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(method, 'Name')) {
             const suffix = this.extractExprValue(
                 this.getDecoratorArg(decorator, 0),
                 useMap,

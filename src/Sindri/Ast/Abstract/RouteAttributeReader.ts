@@ -30,7 +30,7 @@ export abstract class RouteAttributeReader extends AstReader {
     ): HandlerData {
         const decoratorName = this.getRouteHandlerDecoratorName();
 
-        for (const decorator of this.findDecoratorsOnNode(method, decoratorName, useMap, currentFilePath)) {
+        for (const decorator of this.findDecoratorsOnNode(method, decoratorName)) {
             const arg = this.getDecoratorArg(decorator, 0);
             const raw = this.extractExprValue(arg, useMap, currentFilePath, currentClass);
 

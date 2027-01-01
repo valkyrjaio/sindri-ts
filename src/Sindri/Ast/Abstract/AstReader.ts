@@ -659,18 +659,30 @@ export abstract class AstReader {
     }
 
     /**
-     * Collect all Decorator nodes on a given node whose name matches decoratorName.
+     * Collect all Decorator nodes on a given node that import decoratorName, under its own name or an alias.
      */
     protected findDecoratorsOnNode(
         node: ClassDeclaration | MethodDeclaration | ParameterDeclaration,
         decoratorName: string,
-        useMap: Record<string, string>,
-        currentFilePath: string,
     ): Decorator[] {
-        return node.getDecorators().filter((d) => {
-            const name = d.getName();
-            return name === decoratorName || this.resolveClassName(name, useMap, currentFilePath) === decoratorName;
-        });
+        return node.getDecorators().filter((decorator) => this.getImportedDecoratorName(decorator) === decoratorName);
+    }
+
+    /**
+     * Return the name that a decorator's module exports it under.
+     */
+    protected getImportedDecoratorName(decorator: Decorator): string {
+        const name = decorator.getName();
+
+        for (const declaration of decorator.getSourceFile().getImportDeclarations()) {
+            for (const specifier of declaration.getNamedImports()) {
+                if (specifier.getAliasNode()?.getText() === name) {
+                    return specifier.getName();
+                }
+            }
+        }
+
+        return name;
     }
 
     protected getDecoratorArg(decorator: Decorator, position: number): Node | undefined {
