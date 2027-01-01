@@ -123,7 +123,6 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
                     currentClass,
                     classPathPrefix,
                     classNamePrefix,
-                    false,
                     routes,
                     routeData,
                 );
@@ -138,7 +137,6 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
                     currentClass,
                     classPathPrefix,
                     classNamePrefix,
-                    true,
                     routes,
                     routeData,
                 );
@@ -158,7 +156,6 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
         currentClass: string,
         classPathPrefix: string,
         classNamePrefix: string,
-        isDynamic: boolean,
         routes: Record<string, ts.Expression>,
         routeData: Record<string, HttpRouteData>,
     ): void {
@@ -170,7 +167,6 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
             currentClass,
             classPathPrefix,
             classNamePrefix,
-            isDynamic,
         );
 
         if (data !== null) {
@@ -187,7 +183,6 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
         currentClass: string,
         classPathPrefix: string,
         classNamePrefix: string,
-        isDynamic: boolean,
     ): HttpRouteData | null {
         const obj = this.getDecoratorObjectArg(decorator);
 
@@ -205,7 +200,7 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
         const updatedPath = this.updatePath(path, classPathPrefix, method, useMap, currentFilePath, currentClass);
         const updatedName = this.updateName(name, classNamePrefix, method, useMap, currentFilePath, currentClass);
 
-        const resolvedIsDynamic = isDynamic || updatedPath.includes('{');
+        const isDynamic = updatedPath.includes('{');
 
         const requestMethods = this.middlewareReader.updateRequestMethods(
             this.middlewareReader.extractObjectRequestMethods(obj, useMap, currentFilePath, currentClass),
@@ -241,8 +236,8 @@ export class HttpRouteAttributeReader extends RouteAttributeReader implements Ht
             responseSentMiddleware,
             this.resolveRequestStruct(obj, method, useMap, currentFilePath, currentClass),
             this.resolveResponseStruct(obj, method, useMap, currentFilePath, currentClass),
-            resolvedIsDynamic,
-            resolvedIsDynamic ? this.parameterReader.updateParameters(obj, useMap, currentFilePath, currentClass) : [],
+            isDynamic,
+            isDynamic ? this.parameterReader.updateParameters(obj, useMap, currentFilePath, currentClass) : [],
         );
     }
 

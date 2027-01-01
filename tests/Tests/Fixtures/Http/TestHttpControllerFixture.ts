@@ -20,9 +20,14 @@ export class TestHttpControllerFixture {
     @DynamicRoute({
         path: '/{post}',
         name: 'show',
-        parameters: [{ name: 'post', regex: '\\d+', cast: 'int', isOptional: true, shouldCapture: false, default: 'p' }],
+        parameters: [
+            { name: 'post', regex: '\\d+', cast: 'int', isOptional: true, shouldCapture: false, default: 'p' },
+        ],
     })
     show() {}
+
+    @DynamicRoute({ path: '/reports', name: 'reports', parameters: [{ name: 'id', regex: '\\d+' }] })
+    reports() {}
 
     @Route({ path: '/by', name: 'byHandler', handler: [() => OtherController, 'byHandler'] })
     byHandler() {}
