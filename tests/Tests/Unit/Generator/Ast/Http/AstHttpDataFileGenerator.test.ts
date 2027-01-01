@@ -153,6 +153,22 @@ describe('AstHttpDataFileGenerator', () => {
         expect(file).toContain('"DELETE": {\n        "/any": "any"');
     });
 
+    it('writes a repeated getRoutes() route one time', () => {
+        const generator = new AstHttpDataFileGenerator();
+        const route = `new Route('/', 'home', HttpRouteProvider.home)`;
+        const other = `new Route('/app', 'app', HttpRouteProvider.app)`;
+
+        generator.generateFileFromRoutes(
+            '/out',
+            'AppHttpRoutingData',
+            'App.Data',
+            parseRouteExprs([route, other, route].join(', ')),
+        );
+
+        expect(lastWrittenFile().split(`['home']:`)).toHaveLength(2);
+        expect(lastWrittenFile().split(`['app']:`)).toHaveLength(2);
+    });
+
     it('emits an empty routes map when no imperative routes are provided', () => {
         const status = new AstHttpDataFileGenerator().generateFileFromRoutes('/out', 'AppHttpRoutingData', 'App.Data', []);
 

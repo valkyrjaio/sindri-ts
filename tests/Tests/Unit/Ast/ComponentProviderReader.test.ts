@@ -27,6 +27,12 @@ describe('ComponentProviderReader', () => {
         expect(result.httpRouteProviders).toHaveLength(0);
     });
 
+    it('resolves a provider that names itself to its own file', () => {
+        const file = fixture('Provider/TestSelfComponentProviderFixture');
+
+        expect(new ComponentProviderReader().readFile(file).componentProviders).toEqual([file]);
+    });
+
     it('returns an empty result when there is no class', () => {
         const result = new ComponentProviderReader().readFile(fixture('Config/TestConfigNoClassFixture'));
 

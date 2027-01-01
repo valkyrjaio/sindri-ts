@@ -188,6 +188,8 @@ export abstract class AstReader {
      * Resolve a `new X()` or bare `X` identifier element to the absolute file
      * path of the class it references, using the current file's import map.
      *
+     * The class that the file is named after resolves to the file itself.
+     *
      * Returns undefined when the element is neither form, or when the name is
      * not imported via a relative specifier (e.g. framework classes imported
      * from a package — those are intentionally skipped by the provider walk).
@@ -207,6 +209,10 @@ export abstract class AstReader {
 
         if (name === undefined) {
             return undefined;
+        }
+
+        if (useMap[name] === undefined && name === path.basename(currentFilePath, '.ts')) {
+            return currentFilePath;
         }
 
         const resolved = this.resolveImportToFilePath(name, useMap, currentFilePath);

@@ -21,13 +21,16 @@ describe('ComponentProviderResult', () => {
         expect(result.httpRouteProviders).toStrictEqual([]);
     });
 
-    it('merges two results, de-duplicating each provider list', () => {
+    it('merges two results, appending each list and keeping repeats', () => {
         const a = new ComponentProviderResult(['c1'], ['s1'], ['l1'], ['cli1'], ['http1']);
-        const b = new ComponentProviderResult(['c1', 'c2'], ['s2'], [], [], []);
+        const b = new ComponentProviderResult(['c1', 'c2'], ['s2'], ['l1'], ['cli1', 'cli2'], ['http2']);
 
         const merged = a.merge(b);
 
-        expect(merged.componentProviders).toStrictEqual(['c1', 'c2']);
+        expect(merged.componentProviders).toStrictEqual(['c1', 'c1', 'c2']);
         expect(merged.serviceProviders).toStrictEqual(['s1', 's2']);
+        expect(merged.listenerProviders).toStrictEqual(['l1', 'l1']);
+        expect(merged.cliRouteProviders).toStrictEqual(['cli1', 'cli1', 'cli2']);
+        expect(merged.httpRouteProviders).toStrictEqual(['http1', 'http2']);
     });
 });
