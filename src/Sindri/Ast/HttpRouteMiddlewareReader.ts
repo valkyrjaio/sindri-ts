@@ -88,7 +88,7 @@ export class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMid
         // The source can import the enum under an alias, so only the case name is kept.
         const name = value.slice(value.lastIndexOf(':') + 1);
 
-        // An unknown name keeps its class, so that loading the generated file fails instead of losing the method.
+        // An unknown name keeps its class, so that the type check of the generated file reports it.
         return name in RequestMethod ? `${HttpRouteMiddlewareReader.REQUEST_METHOD_CLASS}::${name}` : value;
     }
 
