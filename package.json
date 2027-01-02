@@ -35,7 +35,7 @@
         "src"
     ],
     "engines": {
-        "node": ">=22"
+        "node": ">=24.13"
     },
     "dependencies": {
         "@valkyrjaio/valkyrja": "^26.10.9",

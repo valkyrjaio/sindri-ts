@@ -28,6 +28,7 @@ jobs:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
     with:
+      node-version: '24'
       bump: ${{ inputs.bump }}
       dependencies: |
         [
@@ -46,3 +47,5 @@ jobs:
     # job would then offer the registry a version it holds already, which fails the run.
     if: needs.release.outputs.should-release == 'true'
     uses: valkyrjaio/.github/.github/workflows/_ts-release-npm-publish.yml@004eae7f89b21456675b6f23d2b5f4509f5cb565
+    with:
+      node-version: '24'

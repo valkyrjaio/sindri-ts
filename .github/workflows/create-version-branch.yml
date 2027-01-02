@@ -11,6 +11,7 @@ jobs:
       VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
       VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
     with:
+      node-version: '24'
       dependencies: |
         [
           {"name": "Root and Suggested CI", "directory": ".github/ci/root-and-suggested"},
