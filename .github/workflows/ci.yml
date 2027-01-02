@@ -72,6 +72,7 @@ jobs:
     name: Tools
     uses: valkyrjaio/.github/.github/workflows/_ts-ci-tools.yml@004eae7f89b21456675b6f23d2b5f4509f5cb565
     with:
+      node-version: '24'
       eslint-additional-directory: '.github/ci/typescript'
       source-paths: |
         src/**/*.ts

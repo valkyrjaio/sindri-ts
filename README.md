@@ -76,9 +76,10 @@ For more information see our
 Bug fixes are provided until 3 months after the next major release. Security
 fixes are provided for 2 years after the initial release.
 
-| Version | Node | Release        | Bug Fixes Until | Security Fixes Until |
-| :------ | :--- | :------------- | :-------------- | :------------------- |
-| 26      | 22+  | March 31, 2026 | Q2 2027         | Q1 2028              |
+| Version | Node   | Release        | Bug Fixes Until | Security Fixes Until |
+| :------ | :----- | :------------- | :-------------- | :------------------- |
+| 26      | 22+    | March 31, 2026 | Q2 2027         | Q1 2028              |
+| 27      | 24.13+ | Q1 2027        | Q2 2028         | Q1 2029              |
 
 ## Contributing
 
